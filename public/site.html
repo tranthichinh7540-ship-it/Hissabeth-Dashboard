@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Máy chủ</title><meta name="theme-color" content="#0a0b13">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Be+Vietnam+Pro:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@200;300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site-ui.css">
+<style>
+*{box-sizing:border-box;margin:0}html,body{min-height:100%}
+body{background:#0a0b13;color:#e8e6f0;font:400 15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 15% -10%,rgba(201,168,106,.16),transparent 60%),radial-gradient(800px 600px at 100% 10%,rgba(90,80,200,.18),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/46px 46px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/46px 46px,#0a0b13}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px clamp(14px,4vw,40px);background:rgba(10,11,19,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.1)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.brand img,.brand .ph{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#1b1e30;display:grid;place-items:center;font:600 15px Montserrat,sans-serif;flex:none}
+.brand h1{font:300 20px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font:400 11px "IBM Plex Mono",monospace;letter-spacing:.14em;color:#8f93a8;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{display:flex;gap:4px;position:relative}
+nav button{background:none;border:0;color:#8f93a8;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;padding:10px 16px;cursor:pointer;position:relative;transition:color .2s}
+nav button:hover{color:#fff}nav button.on{color:#f0d9a0}
+nav button:after{content:"";position:absolute;left:16px;right:16px;bottom:2px;height:2px;background:#c9a86a;transform:scaleX(0);transition:transform .3s}nav button.on:after{transform:scaleX(1)}
+main{max-width:1060px;margin:0 auto;padding:28px clamp(12px,4vw,32px) 60px;min-height:70vh}
+.sec h2.t{font:200 clamp(28px,5vw,44px) Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin:18px 0 4px}
+.sec .sub{text-align:center;color:#8f93a8;font:400 12px "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px}
+.msg{min-height:60vh;display:grid;place-items:center;text-align:center;color:#8f93a8;font:400 13px "IBM Plex Mono",monospace;letter-spacing:.1em}
+footer{text-align:center;color:#5d6178;font:400 10px "IBM Plex Mono",monospace;letter-spacing:.24em;text-transform:uppercase;padding:0 0 28px}
+.fade{animation:fin .45s ease both}@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:700px){header{padding:10px 12px}nav{width:100%;justify-content:space-between}nav button{flex:1;padding:10px 4px;font-size:11px;letter-spacing:.1em}.brand h1{font-size:16px}}
+</style></head><body>
+<div class="bg"></div>
+<header><div class="brand"><span class="ph" id="gi">...</span><div><h1 id="gn">Đang tải</h1><p id="gs"></p></div></div><nav id="tabs"></nav></header>
+<main class="su" id="main"><div class="msg">Đang tải…</div></main>
+<footer>Hissabeth</footer>
+<script src="/js/site-ui.js"></script>
+<script>
+(async()=>{
+ const $=s=>document.querySelector(s),id=(location.pathname.match(/\/s\/(\d+)/)||[])[1];
+ const main=$("#main");
+ let d;
+ try{const r=await fetch("/api/public/"+id);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||"Không tìm thấy");d=await r.json()}
+ catch(e){main.innerHTML='<div class="msg">Trang này chưa được bật hoặc không tồn tại.</div>';$("#gn").textContent="Không có trang";return}
+ document.title=(d.title||d.guild.name);
+ $("#gn").textContent=d.title||d.guild.name;$("#gs").textContent=d.subtitle||(d.title?d.guild.name:"");
+ if(d.guild.icon)$("#gi").outerHTML=`<img id="gi" src="${SiteUI.esc(d.guild.icon)}" alt="">`;else $("#gi").textContent=(d.guild.name||"?").slice(0,2).toUpperCase();
+ const geo=await SiteUI.loadGeo().catch(()=>null);
+ const hasInfo=d.info.some(x=>x.image||x.title||x.text),members=d.staff.filter(Boolean);
+ const tabs=[];if(d.level.enabled)tabs.push(["level","Level"]);if(hasInfo&&geo)tabs.push(["info","Information"]);if(members.length)tabs.push(["staff","Staff"]);
+ if(!tabs.length){main.innerHTML='<div class="msg">Chưa có nội dung nào để hiển thị.</div>';return}
+ const show=k=>{
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));
+  history.replaceState(null,"","#"+k);
+  main.innerHTML='<section class="sec fade"></section>';const sec=main.firstChild;
+  if(k=="level"){sec.innerHTML=`<div class="lvbanner" style="--bn:${SiteUI.url(d.banner)}"><i></i></div><h2 class="t">Bảng xếp hạng</h2><p class="sub">Top 7 thành viên hoạt động nhiều nhất</p><div id="pd"></div>`;SiteUI.podium(sec.querySelector("#pd"),d.level.top)}
+  if(k=="info"){sec.innerHTML='<h2 class="t">Information</h2><p class="sub">Chọn một khung ảnh để xem</p><div id="st"></div>';SiteUI.infoStage(sec.querySelector("#st"),d.info,geo)}
+  if(k=="staff"){sec.innerHTML='<div id="sf"></div>';SiteUI.staff(sec.querySelector("#sf"),d.staffTitle,d.staff)}
+ };
+ $("#tabs").innerHTML=tabs.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join("");
+ $("#tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
+ const first=location.hash.slice(1);show(tabs.some(t=>t[0]==first)?first:tabs[0][0]);
+})();
+</script></body></html>
